@@ -87,7 +87,12 @@ a:hover{color:var(--trail-ink)}
 .hero:has(.legend [data-f=poi]:is(:hover,:focus-visible)) .map .f-poi,
 .hero:has(.legend [data-f=lake]:is(:hover,:focus-visible)) .map .f-lake{opacity:1}
 .hero:has(.legend [data-f=work]:is(:hover,:focus-visible)) .map .trail{stroke-width:8}
-.hero:has(.legend [data-f=kit]:is(:hover,:focus-visible)) .map .contour{opacity:1;stroke-width:1.6}
+.hero:has(.legend [data-f=kit]:is(:hover,:focus-visible)) .map .contour{opacity:1;stroke-width:1.6;stroke:#8A4A12}
+.hero:has(.legend [data-f=poi]:is(:hover,:focus-visible)) .map .pin{transform:scale(1.3)}
+.hero:has(.legend [data-f=poi]:is(:hover,:focus-visible)) .map .t-poi{fill:var(--trail-ink)}
+.hero:has(.legend [data-f=lake]:is(:hover,:focus-visible)) .map .water{fill:#7FB0D8;stroke-width:2.4}
+.hero:has(.legend [data-f=lake]:is(:hover,:focus-visible)) .map .t-lake{fill:#10314D}
+.map .contour,.map .water,.map .t-poi,.map .t-lake{transition:opacity .35s cubic-bezier(.2,.8,.2,1),stroke-width .35s,stroke .35s,fill .35s}
 
 /* ---------- Hero ---------- */
 .hero{position:relative;border-bottom:var(--frame)}
@@ -250,8 +255,12 @@ main>section+section{padding-top:0}
 .legend a svg,.map .wp circle,.map .pin,.sym,.log .marker,.gazetteer .lead,.gazetteer .ref,.kit dt{transition:transform .25s cubic-bezier(.2,.8,.2,1),scale .25s cubic-bezier(.2,.8,.2,1),color .2s,border-color .2s}
 .map .wp circle,.map .pin{transform-box:fill-box;transform-origin:center}
 .map .wp:hover circle,.map .wp:focus-visible circle{transform:scale(1.35)}
-.map .poi:hover .pin,.map .poi:focus-visible .pin{transform:rotate(-10deg) scale(1.12)}
+.map .poi:hover .pin,.map .poi:focus-visible .pin{transform:rotate(-10deg) scale(1.3)}
+.map .poi:hover .t-poi,.map .poi:focus-visible .t-poi{fill:var(--trail-ink)}
 .legend a:hover svg,.legend a:focus-visible svg{transform:translateX(4px)}
+.legend [data-f=poi]:is(:hover,:focus-visible) svg{transform:rotate(-12deg) scale(1.12)}
+.legend [data-f=lake]:is(:hover,:focus-visible) svg{transform:scale(1.18)}
+.legend [data-f=kit]:is(:hover,:focus-visible) svg{transform:translateY(-3px)}
 .pois li:hover .sym{transform:rotate(-8deg) scale(1.06)}
 .log li:hover .marker{scale:1.25}
 .gazetteer li a:hover .lead,.gazetteer li a:focus-visible .lead{border-bottom-color:var(--trail)}
@@ -263,6 +272,9 @@ main>section+section{padding-top:0}
 /* ---------- Motion (only when the visitor allows it) ---------- */
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
+  /* Legend hover on the work trail: the dashes march uphill along the route. */
+  .hero:has(.legend [data-f=work]:is(:hover,:focus-visible)) .map .trail{animation:march 1.1s linear infinite}
+  .legend [data-f=work]:is(:hover,:focus-visible) .lg-trail{animation:march-icon .5s linear infinite}
   /* The welcome stamp lands when the trail reaches the summit. */
   .stamp{animation:stamp .5s cubic-bezier(.2,.8,.2,1) 2.75s both}
   @keyframes stamp{from{opacity:0;transform:rotate(4deg) scale(1.7)}to{opacity:1;transform:rotate(4deg) scale(1)}}
@@ -271,4 +283,6 @@ main>section+section{padding-top:0}
     main>section+section::before{animation:drift linear both;animation-timeline:view()}
   }
 }
+@keyframes march{to{stroke-dashoffset:-56}}
+@keyframes march-icon{to{stroke-dashoffset:-12}}
 @keyframes drift{from{background-position:calc(50% - 80px) 0}to{background-position:calc(50% + 80px) 0}}
