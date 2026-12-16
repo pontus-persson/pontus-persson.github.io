@@ -3,7 +3,8 @@
 //
 // The build writes only the files that it owns (see OWNED). It never changes the
 // old projects in docs/ld38, docs/ld39 and docs/playground.
-import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, cp, rm, readdir, rename } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +16,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const src = join(root, 'src');
 const out = join(root, 'docs');
 
-const OWNED = ['index.html', '404.html', 'assets', 'assets/contours.svg', 'favicon.ico', 'favicon-192.png', 'apple-touch-icon.png', 'robots.txt', 'sitemap.xml'];
+const OWNED = ['index.html', '404.html', 'assets', 'favicon.ico', 'favicon-192.png', 'apple-touch-icon.png', 'robots.txt', 'sitemap.xml'];
 
 const minifyCss = (css) =>
   css
@@ -27,6 +28,25 @@ const minifyCss = (css) =>
     .replace(/;}/g, '}')
     .trim();
 
+// Give every file in assets/ a content hash in its name, e.g. barlow-400.3f2a9c1d.woff2.
+// A changed file gets a new name, so a CDN can let browsers cache assets/ for a year.
+// Returns a map from the plain path to the hashed path, both relative to docs/.
+async function hashAssets(dir, base = 'assets') {
+  const names = {};
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      Object.assign(names, await hashAssets(path, `${base}/${entry.name}`));
+      continue;
+    }
+    const hash = createHash('sha256').update(await readFile(path)).digest('hex').slice(0, 8);
+    const dot = entry.name.lastIndexOf('.');
+    const hashed = `${entry.name.slice(0, dot)}.${hash}${entry.name.slice(dot)}`;
+    await rename(path, join(dir, hashed));
+    names[`${base}/${entry.name}`] = `${base}/${hashed}`;
+  }
+  return names;
+}
 
 async function main() {
   // Remove the earlier build output, then write it again.
@@ -39,14 +59,6 @@ async function main() {
   for (const f of ['favicon.ico', 'favicon-192.png', 'apple-touch-icon.png']) await cp(join(src, 'icons', f), join(out, f));
   await rm(join(out, 'favicon.svg'), { force: true });
 
-  const css = minifyCss(await readFile(join(src, 'style.css'), 'utf8'));
-  // The home page uses relative paths, so docs/index.html also opens from disk.
-  // The 404 page shows at any path, so it needs root paths.
-  const rel = (base) => ({
-    css: css.replaceAll('url("/assets/', `url("${base}assets/`),
-    preload: ['barlow-condensed-800', 'barlow-400'].map((f) => `${base}assets/fonts/${f}.woff2`),
-  });
-
   // A wide strip of contours, used as the divider between sections.
   const strip = terrain({
     width: 2400, height: 120, seed: 1910, step: 10, levels: 9, noise: 0.18,
@@ -54,15 +66,28 @@ async function main() {
   });
   const contours = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 120" width="2400" height="120"><g fill="none" stroke="#B5651D"><path d="${strip.minor}" stroke-width="1" opacity=".55"/><path d="${strip.index}" stroke-width="1.8" opacity=".8"/></g></svg>`;
 
+  await writeFile(join(out, 'assets', 'contours.svg'), contours);
+
+  // Hash the asset names, then point every reference at the hashed name.
+  const hashed = await hashAssets(join(out, 'assets'));
+  const useHashed = (text) => Object.entries(hashed).reduce((t, [plain, h]) => t.replaceAll(plain, h), text);
+
+  const css = useHashed(minifyCss(await readFile(join(src, 'style.css'), 'utf8')));
+  // The home page uses relative paths, so docs/index.html also opens from disk.
+  // The 404 page shows at any path, so it needs root paths.
+  const rel = (base) => ({
+    css: css.replaceAll('url("/assets/', `url("${base}assets/`),
+    preload: ['barlow-condensed-800', 'barlow-400'].map((f) => `${base}${hashed[`assets/fonts/${f}.woff2`]}`),
+  });
+
   const files = {
-    'assets/contours.svg': contours,
     'index.html': homePage(rel('')),
     '404.html': notFoundPage(rel('/')),
     'robots.txt': `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`,
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc></url></urlset>\n`,
   };
   // Remove the whitespace between tags. Text and inline spacing stay as written.
-  for (const name of ['index.html', '404.html']) files[name] = files[name].replace(/>\s+</g, '><');
+  for (const name of ['index.html', '404.html']) files[name] = useHashed(files[name].replace(/>\s+</g, '><'));
 
   for (const [name, body] of Object.entries(files)) {
     if (!OWNED.includes(name)) throw new Error(`The build does not own ${name}`);
