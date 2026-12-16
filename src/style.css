@@ -152,7 +152,7 @@ a:hover{color:var(--trail-ink)}
 }
 
 /* ---------- Sheets below the map ---------- */
-main{background:var(--paper)}
+main{background:var(--paper);overflow-x:clip}
 /* A strip of generated contours separates the sheets, so the map runs on below the hero. */
 main>section+section::before{content:"";display:block;height:120px;margin:0 calc(50% - 50vw) clamp(56px,8vw,96px);background:url("/assets/contours.svg") center/2400px 120px no-repeat;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
 .sheet{max-width:1240px;margin:0 auto;padding:clamp(72px,10vw,128px) var(--pad) clamp(32px,4vw,48px)}
