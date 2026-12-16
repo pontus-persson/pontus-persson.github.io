@@ -1,42 +1,9 @@
 {
-  "name": "pontus-persson.github.io",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "pontuspersson.se",
+  "private": true,
+  "type": "module",
+  "description": "Static personal site. Build with: node build.mjs",
   "scripts": {
-    "start": "webpack serve --mode=development --open",
-    "build": "export NODE_ENV=production && webpack",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/pontus-persson/pontus-persson.github.io.git"
-  },
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/pontus-persson/pontus-persson.github.io/issues"
-  },
-  "homepage": "https://github.com/pontus-persson/pontus-persson.github.io#readme",
-  "dependencies": {
-    "feather-icons": "^4.28.0",
-    "winbox": "^0.2.0"
-  },
-  "devDependencies": {
-    "@babel/core": "^7.15.8",
-    "@babel/preset-env": "^7.15.8",
-    "@types/feather-icons": "^4.7.0",
-    "@types/winbox": "^0.2.1",
-    "autoprefixer": "^10.3.7",
-    "babel-loader": "^8.2.2",
-    "css-loader": "^6.4.0",
-    "postcss": "^8.3.9",
-    "postcss-loader": "^6.2.0",
-    "postcss-preset-env": "^6.7.0",
-    "style-loader": "^3.3.0",
-    "tailwindcss": "^2.2.17",
-    "webpack": "^5.58.2",
-    "webpack-cli": "^4.9.0",
-    "webpack-dev-server": "^4.3.1"
+    "build": "node build.mjs"
   }
 }
