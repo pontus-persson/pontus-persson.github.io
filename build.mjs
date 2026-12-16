@@ -15,7 +15,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const src = join(root, 'src');
 const out = join(root, 'docs');
 
-const OWNED = ['index.html', '404.html', 'assets', 'assets/contours.svg', 'favicon.svg', 'robots.txt', 'sitemap.xml'];
+const OWNED = ['index.html', '404.html', 'assets', 'assets/contours.svg', 'favicon.ico', 'favicon-192.png', 'apple-touch-icon.png', 'robots.txt', 'sitemap.xml'];
 
 const minifyCss = (css) =>
   css
@@ -27,7 +27,6 @@ const minifyCss = (css) =>
     .replace(/;}/g, '}')
     .trim();
 
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#F3F4EF"/><circle cx="16" cy="16" r="10" fill="#D2232A"/><circle cx="16" cy="16" r="4" fill="#F3F4EF"/></svg>`;
 
 async function main() {
   // Remove the earlier build output, then write it again.
@@ -36,6 +35,9 @@ async function main() {
   await cp(join(src, 'fonts'), join(out, 'assets', 'fonts'), { recursive: true });
   await cp(join(src, 'img'), join(out, 'assets', 'img'), { recursive: true, filter: (f) => !f.endsWith('.json') });
   await cp(join(src, 'og.jpg'), join(out, 'assets', 'og.jpg')).catch(() => {});
+  // The favicon set: the kanji 歩 (walk) as a red seal.
+  for (const f of ['favicon.ico', 'favicon-192.png', 'apple-touch-icon.png']) await cp(join(src, 'icons', f), join(out, f));
+  await rm(join(out, 'favicon.svg'), { force: true });
 
   const css = minifyCss(await readFile(join(src, 'style.css'), 'utf8'));
   // The home page uses relative paths, so docs/index.html also opens from disk.
@@ -56,7 +58,6 @@ async function main() {
     'assets/contours.svg': contours,
     'index.html': homePage(rel('')),
     '404.html': notFoundPage(rel('/')),
-    'favicon.svg': favicon,
     'robots.txt': `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`,
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc></url></urlset>\n`,
   };

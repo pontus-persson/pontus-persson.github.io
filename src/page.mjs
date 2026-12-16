@@ -29,6 +29,7 @@ function head({ css, title, description, canonical, preload }) {
   };
   return `<!DOCTYPE html>
 <html lang="en">
+<!--email_off-->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,7 +43,9 @@ ${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
 <meta property="og:url" content="${site.url}/">
 <meta property="og:image" content="${site.url}/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${preload.map((f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <style>${css}</style>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -206,6 +209,7 @@ ${contact()}
 </main>
 ${footer()}
 </body>
+<!--email_on-->
 </html>
 `;
 }
@@ -219,6 +223,7 @@ export function notFoundPage(opts) {
 <a class="mail" href="/">Back to the map</a>
 </main>
 </body>
+<!--email_on-->
 </html>
 `;
 }
