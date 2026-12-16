@@ -69,7 +69,7 @@ export const work = {
       name: 'Bröderna Flytt',
       years: '2025–',
       tag: 'mover app + platform',
-      text: 'A complete platform for a moving company. I am the only developer, from the first architecture decisions to the apps in the stores.',
+      text: 'A complete platform for a moving company. I built most of the Mover app and am one of the main developers on the backend.',
       parts: [
         { name: 'Mover app', note: 'For the moving crew, released on iPhone and Android: schedules, tasks, time reports, damage reports and GPS tracking.' },
         { name: 'Dispatcher', note: 'A web tool for the office that plans the jobs and follows the crews.' },
