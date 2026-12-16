@@ -56,7 +56,6 @@ function hero() {
 <h1>Pontus<br>Persson</h1>
 <p>${esc(person.bio)}</p>
 <div class="scale" aria-hidden="true"><i></i><span>1 : 16 years</span></div>
-<a class="hello" href="mailto:${person.email}">${person.email}</a>
 </div>
 <div class="mapwrap">
 ${mapSvg('wide')}

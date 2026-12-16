@@ -106,8 +106,6 @@ a:hover{color:var(--trail-ink)}
 .cartouche p{margin-top:16px;font-size:1.2rem;line-height:1.4;max-width:34ch}
 .scale{display:flex;align-items:center;gap:12px;margin-top:20px;font:600 1rem/1 var(--cond);letter-spacing:.02em}
 .scale i{display:block;width:180px;height:10px;border:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 44px,var(--paper) 44px 88px)}
-.hello{display:block;margin-top:24px;background:var(--trail);color:#fff;text-decoration:none;font:800 1.35rem/1 var(--cond);padding:16px 18px;border:var(--frame);overflow-wrap:anywhere}
-.hello:hover,.hello:focus-visible{background:var(--ink);color:#fff}
 .legend{background:var(--paper)}
 .legend h2{font-size:1.25rem;padding:12px 20px;border-bottom:var(--frame);letter-spacing:.02em}
 .legend ul{list-style:none;margin:0;padding:0}
@@ -139,7 +137,6 @@ a:hover{color:var(--trail-ink)}
   .stamp{top:28px;right:32px;font-size:1.9rem;padding:10px 6px}
   .cartouche{position:absolute;z-index:2;left:var(--pad);top:clamp(40px,8vh,72px);width:min(560px,42vw);border:var(--frame);padding:28px 36px 32px}
   .cartouche h1{font-size:clamp(5rem,7.6vw,7rem)}
-  .hello{display:none}
   .legend{position:absolute;z-index:2;right:var(--pad);bottom:clamp(40px,8vh,72px);width:380px;border:var(--frame)}
 }
 
@@ -258,8 +255,8 @@ main>section+section{padding-top:0}
 .gazetteer li a:hover .lead,.gazetteer li a:focus-visible .lead{border-bottom-color:var(--trail)}
 .gazetteer li a:hover .ref,.gazetteer li a:focus-visible .ref{color:var(--trail-ink)}
 .kit>div:hover dt{border-bottom-color:var(--trail)}
-.legend a,.hello,.contact .mail{transition:background-color .2s,color .2s,transform .15s}
-.hello:active,.contact .mail:active,.legend .cta a:active{transform:translateY(1px)}
+.legend a,.contact .mail{transition:background-color .2s,color .2s,transform .15s}
+.contact .mail:active,.legend .cta a:active{transform:translateY(1px)}
 
 /* ---------- Motion (only when the visitor allows it) ---------- */
 @media (prefers-reduced-motion:no-preference){
